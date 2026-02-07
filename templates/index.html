@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💖</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #ff1e56, #ff9aa2);
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+    text-align: center;
+}
+
+/* BIG Romantic Title */
+h1 {
+    margin-top: 70px;
+    font-size: 55px;
+    animation: heartbeat 1.4s infinite;
+}
+
+@keyframes heartbeat {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+/* Buttons */
+button {
+    font-size: 26px;
+    padding: 18px 45px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    margin: 30px;
+}
+
+#yes {
+    background: #ff0033;
+    color: white;
+    box-shadow: 0 0 35px #fff;
+    animation: glow 1s infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 15px pink; }
+    to { box-shadow: 0 0 40px white; }
+}
+
+#no {
+    background: white;
+    color: #ff0033;
+    position: absolute;
+}
+
+/* NO message */
+#noText {
+    font-size: 30px;
+    margin-top: 20px;
+    color: #ffe6ea;
+}
+
+/* Floating emojis */
+.emoji {
+    position: absolute;
+    font-size: 34px;
+    animation: float 6s linear infinite;
+}
+
+@keyframes float {
+    0% { transform: translateY(100vh); opacity: 1; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+}
+
+/* Celebration */
+#celebration {
+    display: none;
+    margin-top: 40px;
+}
+
+#celebration h2 {
+    font-size: 48px;
+}
+
+#celebration img {
+    width: 320px;
+    border-radius: 25px;
+    box-shadow: 0 0 30px pink;
+}
+
+/* Info bar */
+#info {
+    margin-top: 20px;
+    font-size: 20px;
+}
+</style>
+</head>
+
+<body ontouchstart="touchHeart(event)">
+
+<!-- 🎵 Romantic Music -->
+<audio autoplay loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3">
+</audio>
+
+<h1>🌹 Will you be my Valentine? 🌹</h1>
+
+<button id="yes" onclick="yesClicked()">YES 💖</button>
+<button id="no" onmouseover="moveNo()">NO 💔</button>
+
+<div id="noText"></div>
+
+<div id="info">
+    ⏰ <span id="time"></span> |
+    👀 <span id="visitors"></span> lovers visited
+</div>
+
+<div id="celebration">
+    <h2>YOU SAID YES 😍💋</h2>
+    <img src="https://media.giphy.com/media/l2QDM9Jnim1YVILXa/giphy.gif">
+    <p style="font-size:32px;">Forever & always 💞</p>
+</div>
+
+<script>
+// Romantic emoji set
+const floatEmojis = ["💖","💘","💞","💓","😘","🥰","😍"];
+const noMessages = [
+    "Please nooo 🥺💔",
+    "Don’t break my heart 😭",
+    "I’ll cryyyy 😢",
+    "Say YES pleaseee 💞"
+];
+
+// Floating emojis always
+setInterval(() => {
+    const e = document.createElement("div");
+    e.className = "emoji";
+    e.innerHTML = floatEmojis[Math.floor(Math.random()*floatEmojis.length)];
+    e.style.left = Math.random() * 100 + "vw";
+    document.body.appendChild(e);
+    setTimeout(() => e.remove(), 6000);
+}, 260);
+
+// NO button escape + talking
+function moveNo() {
+    document.getElementById("no").style.left =
+        Math.random() * (window.innerWidth - 140) + "px";
+    document.getElementById("no").style.top =
+        Math.random() * (window.innerHeight - 70) + "px";
+
+    document.getElementById("noText").innerText =
+        noMessages[Math.floor(Math.random()*noMessages.length)];
+}
+
+// YES clicked
+function yesClicked() {
+    fetch("/yes");
+
+    document.querySelector("h1").style.display = "none";
+    document.getElementById("yes").style.display = "none";
+    document.getElementById("no").style.display = "none";
+    document.getElementById("noText").style.display = "none";
+    document.getElementById("celebration").style.display = "block";
+
+    // Fireworks hearts + kisses
+    setInterval(() => {
+        const k = document.createElement("div");
+        k.className = "emoji";
+        k.innerHTML = ["💋","😘","😍","💖","💞","🎆"][Math.floor(Math.random()*6)];
+        k.style.left = Math.random() * 100 + "vw";
+        document.body.appendChild(k);
+        setTimeout(() => k.remove(), 4000);
+    }, 120);
+}
+
+// Mobile touch hearts (burst)
+function touchHeart(e) {
+    for (let i = 0; i < 8; i++) {
+        const h = document.createElement("div");
+        h.className = "emoji";
+        h.innerHTML = "💖";
+        h.style.left = e.touches[0].clientX + "px";
+        h.style.top = e.touches[0].clientY + "px";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 2000);
+    }
+}
+
+// Live time
+setInterval(() => {
+    fetch("/time")
+    .then(r => r.json())
+    .then(d => document.getElementById("time").innerText = d.time);
+}, 1000);
+
+// Visitors
+fetch("/visitors")
+.then(r => r.json())
+.then(d => document.getElementById("visitors").innerText = d.count);
+</script>
+
+</body>
+</html>
